@@ -1,0 +1,16 @@
+{% extends 'default.html' %}
+{% load news_extras %}
+
+{% block title %}Новости{% endblock %}
+
+{% block content %}
+<h1>Все новости ({{ news_list|length }})</h1>
+<hr>
+{% for post in news_list %}
+    <h3>{{ post.title|censor }}</h3>
+    <p>{{ post.text|truncatewords:20|censor }}</p>
+    <a href="{% url 'news_detail' post.id %}">Читать далее</a>
+{% empty %}
+    <p>Новостей пока нет</p>
+{% endfor %}
+{% endblock %}

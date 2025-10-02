@@ -1,0 +1,11 @@
+{% extends 'default.html' %}
+{% load news_extras %}  {# загружаем фильтры #}
+
+{% block title %}{{ post.title|censor }}{% endblock %}
+
+{% block content %}
+<h1>{{ post.title|censor }}</h1>
+<p>{{ post.text|censor }}</p>
+<p>Дата публикации: {{ post.created_at|date:"d.m.Y" }}</p>
+<a href="{% url 'news_list' %}">Назад к новостям</a>
+{% endblock %}
