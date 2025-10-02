@@ -1,5 +1,5 @@
 {% extends 'default.html' %}
-{% load news_extras %}
+{% load new_extras %}
 
 {% block title %}Новости{% endblock %}
 
@@ -7,9 +7,11 @@
 <h1>Все новости ({{ news_list|length }})</h1>
 <hr>
 {% for post in news_list %}
-    <h3>{{ post.title|censor }}</h3>
-    <p>{{ post.text|truncatewords:20|censor }}</p>
+    <h3>{{ post.title|censor }}</h3>  {# заголовок #}
+    <p><strong>Дата публикации:</strong> {{ post.date|date:"d.m.Y" }}</p>
+    <p>{{ post.text|truncatewords:20|censor }}</p>  {# первые 20 слов текста #}
     <a href="{% url 'news_detail' post.id %}">Читать далее</a>
+    <hr>
 {% empty %}
     <p>Новостей пока нет</p>
 {% endfor %}
