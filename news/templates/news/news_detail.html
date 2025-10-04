@@ -1,11 +1,20 @@
+{# news/templates/news/news_detail.html #}
 {% extends 'default.html' %}
-{% load news_extras %}  {# загружаем фильтры #}
+{% load news_extras %}
 
-{% block title %}{{ post.title|censor }}{% endblock %}
+{% block title %}{{ news.title }}{% endblock %}
 
 {% block content %}
-<h1>{{ post.title|censor }}</h1>
-<p>{{ post.text|censor }}</p>
-<p>Дата публикации: {{ post.created_at|date:"d.m.Y" }}</p>
+<h1>{{ news.title|censor }}</h1>
+
+<p>Автор: {{ news.author.user.username }}</p>
+<p>Дата публикации: {{ news.created_at|date:"d.m.Y H:i" }}</p>
+
+<hr>
+
+<div>
+    {{ news.text|linebreaks|censor }}
+</div>
+
 <a href="{% url 'news_list' %}">Назад к новостям</a>
 {% endblock %}

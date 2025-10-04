@@ -2,11 +2,10 @@ from django import template
 
 register = template.Library()
 
-# Список "плохих слов"
-BAD_WORDS = ['плохая', 'ругательство', 'test']  # добавление плохих слов
-
 @register.filter()
 def censor(value):
-    for word in BAD_WORDS:
+    # простая реализация: заменяем запрещённые слова на ****
+    bad_words = ['плохое', 'нецензурное']  # список слов
+    for word in bad_words:
         value = value.replace(word, '*' * len(word))
     return value

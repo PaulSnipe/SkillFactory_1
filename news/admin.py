@@ -1,8 +1,11 @@
 from django.contrib import admin
-from .models import Post, Category, Comment, Author
+from .models import Post
 
-# Регистрируем модели в админке
-admin.site.register(Post)
-admin.site.register(Category)
-admin.site.register(Comment)
-admin.site.register(Author)
+@admin.register(Post)
+class PostAdmin(admin.ModelAdmin):
+    exclude = ('post_type',)  # скрываем поле
+
+    def save_model(self, request, obj, form, change):
+        if not obj.post_type:
+            obj.post_type = 'N'  # автоматически новости
+        super().save_model(request, obj, form, change)

@@ -1,18 +1,35 @@
+{# news/templates/news/news_list.html #}
 {% extends 'default.html' %}
-{% load new_extras %}
+{% load news_extras %}
 
-{% block title %}Новости{% endblock %}
+{% block title %}Все новости{% endblock %}
 
 {% block content %}
-<h1>Все новости ({{ news_list|length }})</h1>
-<hr>
+<h1>Новости</h1>
+
 {% for post in news_list %}
-    <h3>{{ post.title|censor }}</h3>  {# заголовок #}
-    <p><strong>Дата публикации:</strong> {{ post.date|date:"d.m.Y" }}</p>
-    <p>{{ post.text|truncatewords:20|censor }}</p>  {# первые 20 слов текста #}
+    <h3>{{ post.title|censor }}</h3>
+    <p>{{ post.text|truncatewords:20|censor }}</p>
+    <p>Автор: {{ post.author.user.username }}</p>
+    <p>Дата публикации: {{ post.created_at|date:"d.m.Y" }}</p>
     <a href="{% url 'news_detail' post.id %}">Читать далее</a>
-    <hr>
 {% empty %}
-    <p>Новостей пока нет</p>
+    <p>Новостей нет</p>
 {% endfor %}
+
+<hr>
+
+<div>
+    {% if page_obj.has_previous %}
+        <a href="?page=1">« Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}">‹ Предыдущая</a>
+    {% endif %}
+
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Следующая ›</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">Последняя »</a>
+    {% endif %}
+</div>
 {% endblock %}

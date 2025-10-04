@@ -1,0 +1,50 @@
+{# news/templates/news/search.html #}
+{% extends 'default.html' %}
+{% load news_extras %}
+
+{% block title %}Поиск новостей{% endblock %}
+
+{% block content %}
+<h1>Поиск новостей</h1>
+
+<form method="get">
+    {% if filter %}
+        {{ filter.form.as_p }}
+    {% elif filterset %}
+        {{ filterset.form.as_p }}
+    {% else %}
+        <p>Форма фильтра недоступна.</p>
+    {% endif %}
+    <button type="submit">Найти</button>
+</form>
+
+<hr>
+
+<h2>Результаты ({{ page_obj.paginator.count }})</h2>
+
+{% for post in page_obj %}
+    <h3>{{ post.title|censor }}</h3>
+    <p>{{ post.text|truncatewords:20|censor }}</p>
+    <p>Автор: {{ post.author.user.username }}</p>
+    <p>Дата публикации: {{ post.created_at|date:"d.m.Y" }}</p>
+    <a href="{% url 'news_detail' post.id %}">Читать далее</a>
+{% empty %}
+    <p>Ничего не найдено</p>
+{% endfor %}
+
+<hr>
+
+<div>
+    {% if page_obj.has_previous %}
+        <a href="?page=1">« Первая</a>
+        <a href="?page={{ page_obj.previous_page_number }}">‹ Предыдущая</a>
+    {% endif %}
+
+    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}">Следующая ›</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">Последняя »</a>
+    {% endif %}
+</div>
+{% endblock %}
