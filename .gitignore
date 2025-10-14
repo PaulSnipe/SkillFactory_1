@@ -1,9 +1,44 @@
-venv/
+# Python
 __pycache__/
-*.pyc
-*.sqlite3
-.env
-/db.sqlite3
-/staticfiles/
-/media/
+*.py[cod]
+*.pyo
+*.so
 *.log
+*.pot
+*.pyc
+
+# Virtual environment
+venv/
+.env/
+ENV/
+env/
+.venv/
+
+# Django
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+static/
+local_settings.py
+
+# IDE and system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# PyCharm
+*.iml
+*.ipr
+*.iws
+
+# Backup files
+*.bak
+*.swp
+*~
+
+# Other
+*.log
+*.pot
+*.pyc
