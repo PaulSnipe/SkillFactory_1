@@ -20,4 +20,5 @@ urlpatterns = [
     path('articles/<int:pk>/edit/', ArticleEdit.as_view(), name='article_edit'),
     path('articles/<int:pk>/delete/', ArticleDelete.as_view(), name='article_delete'),
     path('become_author/', views.become_author, name='become_author'),
+    path('categories/<int:pk>/subscribe/', views.subscribe_to_category, name='subscribe_to_category'),
 ]

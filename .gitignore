@@ -1,6 +1,9 @@
-../venv/
-*.pyc
+venv/
 __pycache__/
-db.sqlite3
+*.pyc
+*.sqlite3
+.env
+/db.sqlite3
+/staticfiles/
+/media/
 *.log
-.DS_Store

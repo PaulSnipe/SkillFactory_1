@@ -1,14 +1,41 @@
-{# news/templates/news/news_detail.html #}
 {% extends 'default.html' %}
 {% load news_extras %}
 
 {% block title %}{{ news.title }}{% endblock %}
 
 {% block content %}
+
+{# --- Сообщения Django --- #}
+{% if messages %}
+  <ul class="messages">
+      {% for message in messages %}
+          <li>{{ message }}</li>
+      {% endfor %}
+  </ul>
+{% endif %}
+
 <h1>{{ news.title|censor }}</h1>
 
-<p>Автор: {{ news.author.user.username }}</p>
-<p>Дата публикации: {{ news.created_at|date:"d.m.Y H:i" }}</p>
+{# --- Подписка на категории --- #}
+{% if user.is_authenticated %}
+  {% for category in news.categories.all %}
+    {% if user in category.subscribers.all %}
+        <p>Вы уже подписаны на категорию "{{ category.name }}"</p>
+    {% else %}
+        <form action="{% url 'subscribe_to_category' category.id %}?post_id={{ news.id }}" method="post">
+            {% csrf_token %}
+            <button type="submit">Подписаться на "{{ category.name }}"</button>
+        </form>
+    {% endif %}
+  {% endfor %}
+{% else %}
+  <p><a href="{% url 'account_login' %}">Войдите</a>, чтобы подписаться на категории.</p>
+{% endif %}
+
+<hr>
+
+<p><strong>Автор:</strong> {{ news.author.user.username }}</p>
+<p><strong>Дата публикации:</strong> {{ news.created_at|date:"d.m.Y H:i" }}</p>
 
 <hr>
 
@@ -16,5 +43,6 @@
     {{ news.text|linebreaks|censor }}
 </div>
 
-<a href="{% url 'news_list' %}">Назад к новостям</a>
+<a href="{% url 'news_list' %}">← Назад к новостям</a>
+
 {% endblock %}

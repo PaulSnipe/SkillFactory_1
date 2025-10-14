@@ -1,0 +1,8 @@
+<html>
+<body>
+    <h2>{{ post.title }}</h2>
+    <p>{{ post.text|truncatechars:50 }}...</p>
+    <p>Здравствуй, {{ subscriber.username }}. Новая статья в твоём любимом разделе!</p>
+    <p><a href="{{ post_url }}">Читать дальше</a></p>
+</body>
+</html>

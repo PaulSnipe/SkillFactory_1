@@ -30,12 +30,11 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',  # <- auth должен быть перед allauth
-    'allauth.account.middleware.AccountMiddleware',            # <- сюда
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'allauth.account.middleware.AccountMiddleware',  # ⚠️ вот эта строка обязательна!
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
 
 ROOT_URLCONF = 'NewsPaper.urls'
 
@@ -82,6 +81,7 @@ LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/'
 
+# Allauth настройки
 ACCOUNT_AUTHENTICATION_METHOD = 'username'
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_EMAIL_VERIFICATION = 'none'
@@ -95,4 +95,15 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# ===== Настройка реальной отправки email через SMTP =====
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.mail.ru'
+EMAIL_PORT = 465                        # 465 для SSL, 587 для TLS
+EMAIL_USE_TLS = False                # True для TLS
+EMAIL_USE_SSL = True                   # False если TLS
+EMAIL_HOST_USER = 'pbekasov@mail.ru'       # твой email
+EMAIL_HOST_PASSWORD = 'cs5oAR5DQXa0QVKhQttw'     # app password, не обычный пароль
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+# URL сайта для ссылок в письмах
+SITE_URL = 'http://127.0.0.1:8000'

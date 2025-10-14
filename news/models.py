@@ -1,5 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.urls import reverse
+
+
 
 
 class Author(models.Model):
@@ -17,6 +20,10 @@ class Author(models.Model):
 
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
+    subscribers = models.ManyToManyField(User, related_name='subscriptions', blank=True)
+
+    def __str__(self):
+        return self.name
 
 
 class Post(models.Model):
@@ -43,6 +50,8 @@ class Post(models.Model):
     def preview(self):
         return self.text[:124] + '...'
 
+    def get_absolute_url(self):
+        return reverse('news_detail', args=[str(self.id)])
 
 class PostCategory(models.Model):
     post = models.ForeignKey('Post', on_delete=models.CASCADE)
