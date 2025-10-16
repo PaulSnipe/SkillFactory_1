@@ -10,11 +10,11 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.conf import settings
 
-from .models import Post, Category
+from .models import Post, Category, Author
 from .filters import PostFilter
 from .forms import PostForm
 
-# ---------------- Главная страница (список новостей) ----------------
+# ---------------- Главная страница ----------------
 class NewsList(ListView):
     model = Post
     template_name = 'news/news_list.html'
@@ -24,13 +24,13 @@ class NewsList(ListView):
     def get_queryset(self):
         return Post.objects.filter(post_type='news').order_by('-created_at')
 
-# ---------------- Детальная страница новости ----------------
+# ---------------- Детальная ----------------
 class NewsDetail(DetailView):
     model = Post
     template_name = 'news/news_detail.html'
     context_object_name = 'news'
 
-# ---------------- Поиск новостей ----------------
+# ---------------- Поиск ----------------
 class SearchView(FilterView):
     model = Post
     template_name = 'news/search.html'
@@ -41,7 +41,7 @@ class SearchView(FilterView):
     def get_queryset(self):
         return super().get_queryset().filter(post_type='news').order_by('-created_at')
 
-# ---------------- CRUD для новостей ----------------
+# ---------------- CRUD новости ----------------
 class NewsCreate(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     permission_required = 'news.add_post'
     form_class = PostForm
@@ -51,7 +51,7 @@ class NewsCreate(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     def form_valid(self, form):
         post = form.save(commit=False)
         post.post_type = 'news'
-        post.author = self.request.user
+        post.author = Author.objects.get(user=self.request.user)
         post.save()
         form.save_m2m()
         self._notify_subscribers(post)
@@ -69,7 +69,7 @@ class NewsDelete(LoginRequiredMixin, PermissionRequiredMixin, DeleteView):
     template_name = 'news/post_confirm_delete.html'
     success_url = reverse_lazy('news_list')
 
-# ---------------- CRUD для статей ----------------
+# ---------------- CRUD статьи ----------------
 class ArticleCreate(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     permission_required = 'news.add_post'
     form_class = PostForm
@@ -79,7 +79,7 @@ class ArticleCreate(LoginRequiredMixin, PermissionRequiredMixin, CreateView):
     def form_valid(self, form):
         post = form.save(commit=False)
         post.post_type = 'article'
-        post.author = self.request.user
+        post.author = Author.objects.get(user=self.request.user)
         post.save()
         form.save_m2m()
         self._notify_subscribers(post)
@@ -112,6 +112,8 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
 def become_author(request):
     authors_group, created = Group.objects.get_or_create(name='authors')
     request.user.groups.add(authors_group)
+    if not hasattr(request.user, 'author'):
+        Author.objects.create(user=request.user)
     messages.success(request, 'Вы стали автором.')
     return redirect('news_list')
 
@@ -120,44 +122,29 @@ def become_author(request):
 def subscribe_to_category(request, pk):
     category = get_object_or_404(Category, pk=pk)
     user = request.user
-    post_id = request.POST.get('post_id')  # hidden input с id новости
-
     if user in category.subscribers.all():
-        messages.info(request, f'Вы уже подписаны на категорию "{category.name}"')
+        category.subscribers.remove(user)
+        messages.info(request, f'Вы отписались от категории "{category.name}"')
     else:
         category.subscribers.add(user)
         messages.success(request, f'Вы подписались на категорию "{category.name}"!')
+    return redirect(request.META.get('HTTP_REFERER', '/'))
 
-    return redirect('news_detail', pk=post_id) if post_id else redirect('news_list')
-
-# ---------------- Отправка письма подписчикам ----------------
-def _notify_subscribers(self_or_post, post=None):
-    if post is None:
-        post = self_or_post
-
+# ---------------- Отправка письма ----------------
+def _notify_subscribers(post):
     categories = post.categories.all()
     from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'no-reply@example.com')
 
     for category in categories:
-        subscribers = category.subscribers.all()
-        for subscriber in subscribers:
+        for subscriber in category.subscribers.all():
             try:
                 subject = post.title
-                text_content = (
-                    f'Здравствуй, {subscriber.username}!\n'
-                    f'Новая статья в твоём любимом разделе!\n'
-                    f'{post.title}\n\n{post.text[:50]}...'
-                )
-
-                html_content = render_to_string(
-                    'news/email_new_post.html',
-                    {
-                        'post': post,
-                        'subscriber': subscriber,
-                        'post_url': settings.SITE_URL + post.get_absolute_url()
-                    }
-                )
-
+                text_content = f'Здравствуй, {subscriber.username}!\nНовая статья: {post.title}\n{post.text[:50]}...'
+                html_content = render_to_string('news/email_new_post.html', {
+                    'post': post,
+                    'subscriber': subscriber,
+                    'post_url': settings.SITE_URL + post.get_absolute_url()
+                })
                 msg = EmailMultiAlternatives(subject, text_content, from_email, [subscriber.email])
                 msg.attach_alternative(html_content, "text/html")
                 msg.send()

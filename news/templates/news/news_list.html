@@ -1,4 +1,3 @@
-{# news/templates/news/news_list.html #}
 {% extends 'default.html' %}
 {% load news_extras %}
 
@@ -12,21 +11,38 @@
     <p>{{ post.text|truncatewords:20|censor }}</p>
     <p>Автор: {{ post.author.user.username }}</p>
     <p>Дата публикации: {{ post.created_at|date:"d.m.Y" }}</p>
+
+    <p>Категории:</p>
+    <ul>
+        {% for cat in post.categories.all %}
+        <li>
+            {{ cat.name }}
+            {% if user.is_authenticated %}
+                <form action="{% url 'subscribe_to_category' cat.id %}" method="post" style="display:inline">
+                    {% csrf_token %}
+                    {% if user in cat.subscribers.all %}
+                        <button type="submit">Отписаться</button>
+                    {% else %}
+                        <button type="submit">Подписаться</button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+
     <a href="{% url 'news_detail' post.id %}">Читать далее</a>
 {% empty %}
     <p>Новостей нет</p>
 {% endfor %}
 
 <hr>
-
 <div>
     {% if page_obj.has_previous %}
         <a href="?page=1">« Первая</a>
         <a href="?page={{ page_obj.previous_page_number }}">‹ Предыдущая</a>
     {% endif %}
-
     <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-
     {% if page_obj.has_next %}
         <a href="?page={{ page_obj.next_page_number }}">Следующая ›</a>
         <a href="?page={{ page_obj.paginator.num_pages }}">Последняя »</a>
