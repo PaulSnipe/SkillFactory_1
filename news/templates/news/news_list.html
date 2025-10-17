@@ -1,18 +1,18 @@
 {% extends 'default.html' %}
-{% load news_extras %}
+{% load i18n news_extras %}
 
-{% block title %}Все новости{% endblock %}
+{% block title %}{% trans "Все новости" %}{% endblock %}
 
 {% block content %}
-<h1>Новости</h1>
+<h1>{% trans "Новости" %}</h1>
 
 {% for post in news_list %}
     <h3>{{ post.title|censor }}</h3>
     <p>{{ post.text|truncatewords:20|censor }}</p>
-    <p>Автор: {{ post.author.user.username }}</p>
-    <p>Дата публикации: {{ post.created_at|date:"d.m.Y" }}</p>
+    <p>{% trans "Автор" %}: {{ post.author.user.username }}</p>
+    <p>{% trans "Дата публикации" %}: {{ post.created_at|date:"d.m.Y" }}</p>
 
-    <p>Категории:</p>
+    <p>{% trans "Категории" %}:</p>
     <ul>
         {% for cat in post.categories.all %}
         <li>
@@ -21,9 +21,9 @@
                 <form action="{% url 'subscribe_to_category' cat.id %}" method="post" style="display:inline">
                     {% csrf_token %}
                     {% if user in cat.subscribers.all %}
-                        <button type="submit">Отписаться</button>
+                        <button type="submit">{% trans "Отписаться" %}</button>
                     {% else %}
-                        <button type="submit">Подписаться</button>
+                        <button type="submit">{% trans "Подписаться" %}</button>
                     {% endif %}
                 </form>
             {% endif %}
@@ -31,21 +31,21 @@
         {% endfor %}
     </ul>
 
-    <a href="{% url 'news_detail' post.id %}">Читать далее</a>
+    <a href="{% url 'news_detail' post.id %}">{% trans "Читать далее" %}</a>
 {% empty %}
-    <p>Новостей нет</p>
+    <p>{% trans "Новостей нет" %}</p>
 {% endfor %}
 
 <hr>
 <div>
     {% if page_obj.has_previous %}
-        <a href="?page=1">« Первая</a>
-        <a href="?page={{ page_obj.previous_page_number }}">‹ Предыдущая</a>
+        <a href="?page=1">« {% trans "Первая" %}</a>
+        <a href="?page={{ page_obj.previous_page_number }}">‹ {% trans "Предыдущая" %}</a>
     {% endif %}
-    <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+    <span>{% trans "Страница" %} {{ page_obj.number }} {% trans "из" %} {{ page_obj.paginator.num_pages }}</span>
     {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}">Следующая ›</a>
-        <a href="?page={{ page_obj.paginator.num_pages }}">Последняя »</a>
+        <a href="?page={{ page_obj.next_page_number }}">{% trans "Следующая" %} ›</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}">{% trans "Последняя" %} »</a>
     {% endif %}
 </div>
 {% endblock %}

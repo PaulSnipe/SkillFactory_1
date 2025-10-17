@@ -1,11 +1,13 @@
 {% extends 'default.html' %}
-{% block title %}Удаление поста{% endblock %}
+{% load i18n %}
+
+{% block title %}{% trans "Удаление поста" %}{% endblock %}
 
 {% block content %}
-<h1>Удалить пост "{{ object.title }}"?</h1>
+<h1>{% blocktrans %}Удалить пост "{{ object.title }}"?{% endblocktrans %}</h1>
 <form method="post">
     {% csrf_token %}
-    <button type="submit">Да, удалить</button>
+    <button type="submit">{% trans "Да, удалить" %}</button>
 </form>
-<a href="{% url 'news_list' %}">Отмена</a>
+<a href="{% url 'news_list' %}">{% trans "Отмена" %}</a>
 {% endblock %}

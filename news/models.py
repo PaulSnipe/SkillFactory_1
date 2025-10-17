@@ -25,10 +25,7 @@ class Category(models.Model):
 
 class Post(models.Model):
     author = models.ForeignKey(Author, on_delete=models.CASCADE)
-    POST_TYPES = [
-        ('article', 'Статья'),
-        ('news', 'Новость'),
-    ]
+    POST_TYPES = [('article', 'Статья'), ('news', 'Новость')]
     post_type = models.CharField(max_length=7, choices=POST_TYPES)
     created_at = models.DateTimeField(auto_now_add=True)
     categories = models.ManyToManyField('Category', through='PostCategory')
@@ -49,6 +46,7 @@ class Post(models.Model):
 
     def get_absolute_url(self):
         return reverse('news_detail', args=[str(self.id)])
+
 
 class PostCategory(models.Model):
     post = models.ForeignKey('Post', on_delete=models.CASCADE)

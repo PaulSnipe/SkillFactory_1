@@ -1,26 +1,55 @@
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
-    <title>{% block title %}News Portal{% endblock %}</title>
+    <title>{% block title %}{% trans "News Portal" %}{% endblock %}</title>
     <link rel="stylesheet" href="https://cdn.simplecss.org/simple.css">
 </head>
 <body>
     <header>
-        <h1>Новостной портал</h1>
+        <h1>{% trans "Новостной портал" %}</h1>
         <nav>
-            <a href="/news/">Новости</a>
+            <a href="{% url 'news_list' %}">{% trans "Новости" %}</a>
+
+            {% if user.is_authenticated %}
+                <span>{% trans "Привет," %} {{ user.username }}!</span>
+                <a href="{% url 'account_logout' %}">{% trans "Выйти" %}</a>
+            {% else %}
+                <a href="{% url 'account_login' %}">{% trans "Войти" %}</a>
+                <a href="{% url 'account_signup' %}">{% trans "Регистрация" %}</a>
+            {% endif %}
+
+            <!-- 🌍 Переключение языка -->
+            <form action="{% url 'set_language' %}" method="post" style="display:inline">
+                {% csrf_token %}
+                <select name="language" onchange="this.form.submit()">
+                    {% get_available_languages as LANGUAGES %}
+                    {% for lang_code, lang_name in LANGUAGES %}
+                        <option value="{{ lang_code }}" {% if lang_code == LANGUAGE_CODE %}selected{% endif %}>
+                            {{ lang_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </form>
         </nav>
     </header>
 
     <main>
-        {% block content %}
-        <!-- Здесь будет подставляться содержимое из других шаблонов -->
-        {% endblock %}
+        {% if messages %}
+          <ul class="messages">
+              {% for message in messages %}
+                  <li>{{ message }}</li>
+              {% endfor %}
+          </ul>
+        {% endif %}
+
+        {% block content %}{% endblock %}
     </main>
 
     <footer>
-        <p>&copy; {{ year|default:2025 }} News Portal</p>
+        <p>&copy; {{ year|default:2025 }} {% trans "News Portal" %}</p>
     </footer>
 </body>
 </html>

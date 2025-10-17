@@ -1,11 +1,9 @@
 {% extends 'default.html' %}
-{% load news_extras %}
+{% load i18n news_extras %}
 
 {% block title %}{{ news.title }}{% endblock %}
 
 {% block content %}
-
-{# --- Сообщения Django --- #}
 {% if messages %}
   <ul class="messages">
       {% for message in messages %}
@@ -16,26 +14,25 @@
 
 <h1>{{ news.title|censor }}</h1>
 
-{# --- Подписка на категории --- #}
 {% if user.is_authenticated %}
   {% for category in news.categories.all %}
     {% if user in category.subscribers.all %}
-        <p>Вы уже подписаны на категорию "{{ category.name }}"</p>
+        <p>{% trans "Вы уже подписаны на категорию" %} "{{ category.name }}"</p>
     {% else %}
         <form action="{% url 'subscribe_to_category' category.id %}?post_id={{ news.id }}" method="post">
             {% csrf_token %}
-            <button type="submit">Подписаться на "{{ category.name }}"</button>
+            <button type="submit">{% blocktrans %}Подписаться на "{{ category.name }}"{% endblocktrans %}</button>
         </form>
     {% endif %}
   {% endfor %}
 {% else %}
-  <p><a href="{% url 'account_login' %}">Войдите</a>, чтобы подписаться на категории.</p>
+  <p><a href="{% url 'account_login' %}">{% trans "Войдите" %}</a>, {% trans "чтобы подписаться на категории" %}.</p>
 {% endif %}
 
 <hr>
 
-<p><strong>Автор:</strong> {{ news.author.user.username }}</p>
-<p><strong>Дата публикации:</strong> {{ news.created_at|date:"d.m.Y H:i" }}</p>
+<p><strong>{% trans "Автор" %}:</strong> {{ news.author.user.username }}</p>
+<p><strong>{% trans "Дата публикации" %}:</strong> {{ news.created_at|date:"d.m.Y H:i" }}</p>
 
 <hr>
 
@@ -43,6 +40,5 @@
     {{ news.text|linebreaks|censor }}
 </div>
 
-<a href="{% url 'news_list' %}">← Назад к новостям</a>
-
+<a href="{% url 'news_list' %}">← {% trans "Назад к новостям" %}</a>
 {% endblock %}

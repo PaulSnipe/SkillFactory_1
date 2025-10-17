@@ -1,11 +1,13 @@
 {% extends 'default.html' %}
-{% block title %}Форма поста{% endblock %}
+{% load i18n %}
+
+{% block title %}{% trans "Форма поста" %}{% endblock %}
 
 {% block content %}
-<h1>Форма поста</h1>
+<h1>{% trans "Форма поста" %}</h1>
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Сохранить</button>
+    <button type="submit">{% trans "Сохранить" %}</button>
 </form>
 {% endblock %}
